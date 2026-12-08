@@ -143,3 +143,7 @@ export default {
 ## Claude Notes
 
 =Claude can freely edit below this line. Use this area to share project knowledge throught different chat sessions. Capture conventions, structure, commands, and gotchas so that agents joining later stay consistent with existing decisions.=
+
+- Architecture: `Server/` (plain Node, no framework) reads `~/.claude/sessions/*.json` (live registry) + `~/.claude/projects/*/<id>.jsonl` (transcript) read-only; `src/` is Vue 3 SFC frontend polling `/api/sessions`. See `/Docs/Architecture.md`.
+- Gotcha: those Claude Code files are undocumented internals; transcripts can have huge `api-request-blob` lines, so the tail reader grows its window until a user prompt is found.
+- Gotcha: `pnpm approve-builds` is not needed; esbuild is allowed via `pnpm.onlyBuiltDependencies`.
