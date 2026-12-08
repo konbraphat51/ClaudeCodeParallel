@@ -1,0 +1,50 @@
+// UI texts per language. English is the default; Japanese is the localization.
+export const messages = {
+  en: {
+    title: "Claude Code Parallel",
+    busy: "Working",
+    attention: "Maybe waiting for approval",
+    idle: "Idle",
+    unknown: "Unknown",
+    since: "since",
+    ago: "ago",
+    lastPrompt: "Last prompt",
+    lastReply: "Last reply",
+    currentTool: "Current tool",
+    open: "Open window",
+    empty: "No live Claude Code sessions found.",
+    offline: "Cannot reach the server.",
+    sec: "s",
+    min: "m",
+    hour: "h",
+    day: "d",
+    justNow: "just now",
+  },
+  ja: {
+    title: "Claude Code Parallel",
+    busy: "作業中",
+    attention: "承認待ちの可能性",
+    idle: "待機中",
+    unknown: "不明",
+    since: "",
+    ago: "前",
+    lastPrompt: "直近の指示",
+    lastReply: "直近の返答",
+    currentTool: "実行中のツール",
+    open: "ウィンドウを開く",
+    empty: "稼働中のClaude Codeセッションが見つかりません。",
+    offline: "サーバーに接続できません。",
+    sec: "秒",
+    min: "分",
+    hour: "時間",
+    day: "日",
+    justNow: "たった今",
+  },
+};
+
+/** Picks the initial language from storage, then the browser. */
+export function detectLanguage() {
+  const stored = localStorage.getItem("language");
+  if (stored in messages) return stored;
+  return navigator.language.startsWith("ja") ? "ja" : "en";
+}

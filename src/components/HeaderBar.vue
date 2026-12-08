@@ -1,0 +1,55 @@
+<!-- Top bar: app title, status counters and language switch. -->
+<template>
+  <header class="bar">
+    <h1>{{ t.title }}</h1>
+    <div class="counters">
+      <StatusBadge v-for="s in statuses" :key="s" :status="s" :label="`${t[s]}: ${counts[s] || 0}`" />
+    </div>
+    <select :value="language" @change="$emit('change-language', $event.target.value)">
+      <option value="en">English</option>
+      <option value="ja">日本語</option>
+    </select>
+  </header>
+</template>
+<script>
+import StatusBadge from "./StatusBadge.vue";
+
+export default {
+  name: "HeaderBar",
+  components: { StatusBadge },
+  props: { t: Object, counts: Object, language: String },
+  emits: ["change-language"],
+  data: () => ({ statuses: ["attention", "busy", "idle"] }),
+};
+</script>
+<style scoped>
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 12px 24px;
+  border-bottom: 1px solid #2a2f3a;
+  position: sticky;
+  top: 0;
+  background: #0f1218;
+  z-index: 1;
+}
+h1 {
+  margin: 0;
+  font-size: 18px;
+  flex: none;
+}
+.counters {
+  display: flex;
+  gap: 8px;
+  flex: 1;
+  flex-wrap: wrap;
+}
+select {
+  background: #181c24;
+  color: #e2e8f0;
+  border: 1px solid #2a2f3a;
+  border-radius: 6px;
+  padding: 4px 8px;
+}
+</style>
