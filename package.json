@@ -1,0 +1,30 @@
+{
+  "name": "claude-code-parallel",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Single-window dashboard for monitoring multiple Claude Code VSCode sessions",
+  "scripts": {
+    "dev": "concurrently -k -n server,web \"node --watch Server/Main.js\" \"vite\"",
+    "build": "vite build",
+    "start": "pnpm build && node Server/Main.js",
+    "serve": "node Server/Main.js",
+    "test": "vitest run",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.0",
+    "concurrently": "^9.0.0",
+    "prettier": "^3.3.0",
+    "vite": "^6.0.0",
+    "vitest": "^3.0.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}
