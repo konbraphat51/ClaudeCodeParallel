@@ -4,7 +4,6 @@ A single-window dashboard that shows the status of every Claude Code session run
 
 <img width="918" height="858" alt="image" src="https://github.com/user-attachments/assets/69fb2b2e-196e-411c-8adf-192e44539c7f" />
 
-
 Each live session gets a card: project, session title, working / idle state, a highlighted "background tasks running" notice (background Bash, Monitor, async agents), the current tool, and the last prompt and reply. Sessions that sit on an unanswered tool call for 10+ seconds are highlighted as "maybe waiting for approval". Click "Open window" to focus the VSCode window of that folder.
 
 Japanese: [README.ja.md](README.ja.md)
@@ -28,12 +27,13 @@ Then open http://127.0.0.1:4310 in a browser (or install it as an app from the b
 
 ## Important CLIs
 
-| Command      | Description                            |
-| ------------ | -------------------------------------- |
-| `pnpm start` | Build and serve the dashboard          |
-| `pnpm serve` | Serve the already built dashboard      |
-| `pnpm dev`   | Hot-reload development (server + Vite) |
-| `pnpm test`  | Run unit tests                         |
+| Command          | Description                                 |
+| ---------------- | ------------------------------------------- |
+| `pnpm start`     | Build and serve the dashboard               |
+| `pnpm serve`     | Serve the already built dashboard           |
+| `pnpm dev`       | Hot-reload development (server + Vite)      |
+| `pnpm test`      | Run unit tests                              |
+| `pnpm typecheck` | Type-check server and frontend (TypeScript) |
 
 ## Configuration
 

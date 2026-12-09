@@ -147,3 +147,4 @@ export default {
 - Architecture: `Server/` (plain Node, no framework) reads `~/.claude/sessions/*.json` (live registry) + `~/.claude/projects/*/<id>.jsonl` (transcript) read-only; `src/` is Vue 3 SFC frontend polling `/api/sessions`. See `/Docs/Architecture.md`.
 - Gotcha: those Claude Code files are undocumented internals; transcripts can have huge `api-request-blob` lines, so the tail reader grows its window until a user prompt is found.
 - Gotcha: `pnpm approve-builds` is not needed; esbuild is allowed via `pnpm.onlyBuiltDependencies`.
+- TypeScript: server runs via `tsx` (no build step), imports use explicit `.ts` extensions; API types live in `Shared/Types.ts`. Keep TypeScript on 5.x (vue-tsc does not work with 7.x yet). `pnpm typecheck` must pass.
