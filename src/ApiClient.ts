@@ -1,13 +1,14 @@
 // Thin client for the dashboard server API.
+import type { SessionsResponse } from "../Shared/Types.ts";
 
 /** Fetches every live session. */
-export async function fetchSessions() {
+export async function fetchSessions(): Promise<SessionsResponse> {
   const response = await fetch("/api/sessions");
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  return response.json();
+  return (await response.json()) as SessionsResponse;
 }
 
 /** Asks the server to focus the VSCode window of a session. */
-export async function requestOpen(sessionId) {
+export async function requestOpen(sessionId: string): Promise<void> {
   await fetch("/api/open", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sessionId }) });
 }

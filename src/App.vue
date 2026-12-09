@@ -7,28 +7,30 @@
     <SessionCard v-for="s in sortedSessions" :key="s.sessionId" :session="s" :t="t" :now="now" @open="openWindow" />
   </main>
 </template>
-<script>
+<script lang="ts">
+import { defineComponent } from "vue";
 import HeaderBar from "./components/HeaderBar.vue";
 import SessionCard from "./components/SessionCard.vue";
-import { fetchSessions, requestOpen } from "./ApiClient.js";
-import { messages, detectLanguage } from "./Locales.js";
+import { fetchSessions, requestOpen } from "./ApiClient.ts";
+import { messages, detectLanguage, type Language, type Messages } from "./Locales.ts";
+import type { SessionInfo } from "../Shared/Types.ts";
 
 const POLL_MS = 2000;
-const STATUS_ORDER = { attention: 0, busy: 1, idle: 2 };
+const STATUS_ORDER: Record<string, number> = { attention: 0, busy: 1, idle: 2 };
 
-export default {
+export default defineComponent({
   name: "App",
   components: { HeaderBar, SessionCard },
-  data: () => ({ sessions: [], now: Date.now(), isOffline: false, language: detectLanguage(), timer: null }),
+  data: () => ({ sessions: [] as SessionInfo[], now: Date.now(), isOffline: false, language: detectLanguage(), timer: undefined as ReturnType<typeof setInterval> | undefined }),
   computed: {
-    t() {
+    t(): Messages {
       return messages[this.language];
     },
-    sortedSessions() {
-      return [...this.sessions].sort((a, b) => (STATUS_ORDER[a.status] ?? 3) - (STATUS_ORDER[b.status] ?? 3) || Boolean(b.backgroundTasks) - Boolean(a.backgroundTasks) || a.name.localeCompare(b.name));
+    sortedSessions(): SessionInfo[] {
+      return [...this.sessions].sort((a, b) => (STATUS_ORDER[a.status] ?? 3) - (STATUS_ORDER[b.status] ?? 3) || Number(Boolean(b.backgroundTasks)) - Number(Boolean(a.backgroundTasks)) || a.name.localeCompare(b.name));
     },
-    counts() {
-      const counts = {};
+    counts(): Record<string, number> {
+      const counts: Record<string, number> = {};
       for (const s of this.sessions) {
         counts[s.status] = (counts[s.status] || 0) + 1;
         if (s.backgroundTasks) counts.background = (counts.background || 0) + 1;
@@ -44,7 +46,7 @@ export default {
     clearInterval(this.timer);
   },
   methods: {
-    async refresh() {
+    async refresh(): Promise<void> {
       try {
         const data = await fetchSessions();
         this.sessions = data.sessions;
@@ -54,16 +56,16 @@ export default {
       }
       this.now = Date.now();
     },
-    setLanguage(language) {
+    setLanguage(language: Language): void {
       this.language = language;
       localStorage.setItem("language", language);
       document.documentElement.lang = language;
     },
-    openWindow(sessionId) {
+    openWindow(sessionId: string): void {
       requestOpen(sessionId);
     },
   },
-};
+});
 </script>
 <style>
 body {
