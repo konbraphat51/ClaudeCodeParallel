@@ -25,7 +25,10 @@
       <h3>{{ t.lastReply }}</h3>
       <p>{{ session.lastText }}</p>
     </section>
-    <button @click="$emit('open', session.sessionId)">{{ t.open }}</button>
+    <div class="actions">
+      <button @click="$emit('open', session.sessionId)">{{ t.open }}</button>
+      <button class="secondary" :title="t.hideHint" @click="$emit('hide', session.sessionId)">{{ t.hide }}</button>
+    </div>
   </article>
 </template>
 <script lang="ts">
@@ -43,7 +46,7 @@ export default defineComponent({
     t: { type: Object as PropType<Messages>, required: true },
     now: { type: Number, required: true },
   },
-  emits: ["open"],
+  emits: ["open", "hide"],
   computed: {
     statusLabel(): string {
       return (this.t as Record<string, string>)[this.session.status] || this.session.status;
@@ -148,15 +151,22 @@ p {
   font-family: ui-monospace, Consolas, monospace;
   color: #fbbf24;
 }
-button {
-  align-self: flex-start;
+.actions {
+  display: flex;
+  gap: 8px;
   margin-top: auto;
+}
+button {
   background: #2a2f3a;
   color: #e2e8f0;
   border: 0;
   border-radius: 6px;
   padding: 6px 12px;
   cursor: pointer;
+}
+button.secondary {
+  background: transparent;
+  color: #94a3b8;
 }
 button:hover {
   background: #3a4150;

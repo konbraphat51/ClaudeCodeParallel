@@ -4,14 +4,14 @@
   <p v-if="isOffline" class="notice">{{ t.offline }}</p>
   <p v-else-if="!sessions.length" class="notice">{{ t.empty }}</p>
   <main class="grid">
-    <SessionCard v-for="s in sortedSessions" :key="s.sessionId" :session="s" :t="t" :now="now" @open="openWindow" />
+    <SessionCard v-for="s in sortedSessions" :key="s.sessionId" :session="s" :t="t" :now="now" @open="openWindow" @hide="hideCard" />
   </main>
 </template>
 <script lang="ts">
 import { defineComponent } from "vue";
 import HeaderBar from "./components/HeaderBar.vue";
 import SessionCard from "./components/SessionCard.vue";
-import { fetchSessions, requestOpen } from "./ApiClient.ts";
+import { fetchSessions, requestHide, requestOpen } from "./ApiClient.ts";
 import { messages, detectLanguage, type Language, type Messages } from "./Locales.ts";
 import type { SessionInfo } from "../Shared/Types.ts";
 
@@ -60,6 +60,10 @@ export default defineComponent({
       this.language = language;
       localStorage.setItem("language", language);
       document.documentElement.lang = language;
+    },
+    async hideCard(sessionId: string): Promise<void> {
+      await requestHide(sessionId);
+      this.sessions = this.sessions.filter((s) => s.sessionId !== sessionId);
     },
     openWindow(sessionId: string): void {
       requestOpen(sessionId);

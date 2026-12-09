@@ -15,7 +15,7 @@ English: [Architecture.md](Architecture.md)
 
 クラス図・シーケンス図は [Architecture.md](Architecture.md) を参照してください（図は言語非依存）。
 
-- `Server/Main.ts`: HTTPサーバー（`GET /api/sessions`、`POST /api/open`、`dist/` 配信）
+- `Server/Main.ts`: HTTPサーバー（`GET /api/sessions`、`POST /api/open`、`POST /api/hide`、`dist/` 配信）
 - `Server/SessionReader.ts`: レジストリ読み取りとステータス判定
 - `Server/TranscriptReader.ts`: トランスクリプト末尾の要約（mtime/サイズでキャッシュ）
 - `src/App.vue`: 2秒ごとにポーリングしてカードを表示
@@ -24,6 +24,7 @@ English: [Architecture.md](Architecture.md)
 
 - `busy` / `idle`: レジストリの値。
 - バックグラウンド処理: `Server/BackgroundTaskTracker.ts` がトランスクリプトを差分スキャンし、起動結果から終了通知（completed/failed/stopped/killed）までを稼働中とみなします。セッションのプロセス起動前に始まったものは無視します。
+- 非表示: VSCodeでチャットを閉じてもプロセスが残るため、レジストリでは開いているものと区別できません。`POST /api/hide` がセッションIDと当時の `statusUpdatedAt` を `Data/HiddenSessions.json` に保存し、ステータスが変わるとカードが再表示されます。
 - `attention`（承認待ちの可能性）: レジストリが `busy` で、最後のメッセージが未応答の `tool_use` で、10秒間書き込みがない場合。ヒューリスティックのため、長時間実行中のツールも該当します。
 
 ## セキュリティ
