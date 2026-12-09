@@ -5,6 +5,7 @@ import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { listSessions } from "./SessionReader.ts";
+import { excludeHidden, hideSession } from "./HiddenSessions.ts";
 
 const PORT = Number(process.env.PORT || 4310);
 const HOST = "127.0.0.1";
@@ -32,6 +33,14 @@ function openInVsCode(sessionId: string, response: http.ServerResponse): void {
   sendJson(response, 200, { ok: true });
 }
 
+/** Hides a known session's card from the dashboard until it becomes active again. */
+function dismissSession(sessionId: string, response: http.ServerResponse): void {
+  const session = listSessions().find((s) => s.sessionId === sessionId);
+  if (!session) return sendJson(response, 404, { error: "unknown session" });
+  hideSession(session);
+  sendJson(response, 200, { ok: true });
+}
+
 function serveStatic(urlPath: string, response: http.ServerResponse): void {
   const relative = urlPath === "/" ? "index.html" : decodeURIComponent(urlPath).replace(/^\/+/, "");
   const filePath = path.join(DIST, relative);
@@ -48,13 +57,14 @@ const server = http.createServer((request, response) => {
   const url = new URL(request.url ?? "/", `http://${HOST}`);
   if (!isLocalOrigin(request)) return sendJson(response, 403, { error: "forbidden" });
   try {
-    if (request.method === "GET" && url.pathname === "/api/sessions") return sendJson(response, 200, { now: Date.now(), sessions: listSessions() });
-    if (request.method === "POST" && url.pathname === "/api/open") {
+    if (request.method === "GET" && url.pathname === "/api/sessions") return sendJson(response, 200, { now: Date.now(), sessions: excludeHidden(listSessions()) });
+    if (request.method === "POST" && (url.pathname === "/api/open" || url.pathname === "/api/hide")) {
+      const handler = url.pathname === "/api/open" ? openInVsCode : dismissSession;
       let body = "";
       request.on("data", (chunk: Buffer) => (body += chunk.toString()));
       request.on("end", () => {
         try {
-          openInVsCode((JSON.parse(body) as { sessionId: string }).sessionId, response);
+          handler((JSON.parse(body) as { sessionId: string }).sessionId, response);
         } catch {
           sendJson(response, 400, { error: "bad request" });
         }
