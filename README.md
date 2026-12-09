@@ -2,6 +2,9 @@
 
 A single-window dashboard that shows the status of every Claude Code session running in your VSCode windows, for multi-agent ("multi-vibe") coding.
 
+<img width="918" height="858" alt="image" src="https://github.com/user-attachments/assets/69fb2b2e-196e-411c-8adf-192e44539c7f" />
+
+
 Each live session gets a card: project, session title, working / idle state, a highlighted "background tasks running" notice (background Bash, Monitor, async agents), the current tool, and the last prompt and reply. Sessions that sit on an unanswered tool call for 10+ seconds are highlighted as "maybe waiting for approval". Click "Open window" to focus the VSCode window of that folder.
 
 Japanese: [README.ja.md](README.ja.md)
