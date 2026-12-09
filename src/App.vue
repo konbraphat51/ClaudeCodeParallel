@@ -25,11 +25,14 @@ export default {
       return messages[this.language];
     },
     sortedSessions() {
-      return [...this.sessions].sort((a, b) => (STATUS_ORDER[a.status] ?? 3) - (STATUS_ORDER[b.status] ?? 3) || a.name.localeCompare(b.name));
+      return [...this.sessions].sort((a, b) => (STATUS_ORDER[a.status] ?? 3) - (STATUS_ORDER[b.status] ?? 3) || Boolean(b.backgroundTasks) - Boolean(a.backgroundTasks) || a.name.localeCompare(b.name));
     },
     counts() {
       const counts = {};
-      for (const s of this.sessions) counts[s.status] = (counts[s.status] || 0) + 1;
+      for (const s of this.sessions) {
+        counts[s.status] = (counts[s.status] || 0) + 1;
+        if (s.backgroundTasks) counts.background = (counts.background || 0) + 1;
+      }
       return counts;
     },
   },

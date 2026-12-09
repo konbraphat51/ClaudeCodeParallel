@@ -1,6 +1,6 @@
 <!-- One card summarizing a single Claude Code session. -->
 <template>
-  <article class="card" :class="session.status">
+  <article class="card" :class="[session.status, { hasBackground: session.backgroundTasks }]">
     <header>
       <div class="names">
         <h2>{{ session.projectName }}</h2>
@@ -12,6 +12,7 @@
       <span :title="session.cwd">{{ session.cwd }}</span>
       <span>{{ elapsed }}</span>
     </div>
+    <div v-if="session.backgroundTasks" class="background"><span class="spinner"></span>{{ t.backgroundRunning.replace("{n}", session.backgroundTasks) }}</div>
     <section v-if="session.status !== 'idle' && session.pendingTool">
       <h3>{{ t.currentTool }}</h3>
       <p class="mono">{{ session.pendingTool }}</p>
@@ -57,8 +58,35 @@ export default {
   border: 1px solid #2a2f3a;
   border-left: 4px solid #475569;
 }
+.card.hasBackground {
+  border-color: #3b82f6aa;
+}
 .card.busy {
   border-left-color: #4ade80;
+}
+.background {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #172554;
+  color: #93c5fd;
+  font-size: 13px;
+  font-weight: 600;
+}
+.spinner {
+  width: 12px;
+  height: 12px;
+  border: 2px solid #93c5fd55;
+  border-top-color: #93c5fd;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 .card.attention {
   border-left-color: #fbbf24;

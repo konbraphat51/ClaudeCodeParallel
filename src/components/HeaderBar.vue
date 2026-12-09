@@ -4,6 +4,7 @@
     <h1>{{ t.title }}</h1>
     <div class="counters">
       <StatusBadge v-for="s in statuses" :key="s" :status="s" :label="`${t[s]}: ${counts[s] || 0}`" />
+      <span v-if="counts.background" class="bg">{{ t.background }}: {{ counts.background }}</span>
     </div>
     <select :value="language" @change="$emit('change-language', $event.target.value)">
       <option value="en">English</option>
@@ -44,6 +45,16 @@ h1 {
   gap: 8px;
   flex: 1;
   flex-wrap: wrap;
+}
+.bg {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #93c5fd;
+  background: #172554;
 }
 select {
   background: #181c24;
