@@ -12,7 +12,7 @@
       <span :title="session.cwd">{{ session.cwd }}</span>
       <span>{{ elapsed }}</span>
     </div>
-    <div v-if="session.backgroundTasks" class="background"><span class="spinner"></span>{{ t.backgroundRunning.replace("{n}", session.backgroundTasks) }}</div>
+    <div v-if="session.backgroundTasks" class="background"><span class="spinner"></span>{{ t.backgroundRunning.replace("{n}", String(session.backgroundTasks)) }}</div>
     <section v-if="session.status !== 'idle' && session.pendingTool">
       <h3>{{ t.currentTool }}</h3>
       <p class="mono">{{ session.pendingTool }}</p>
@@ -28,24 +28,31 @@
     <button @click="$emit('open', session.sessionId)">{{ t.open }}</button>
   </article>
 </template>
-<script>
+<script lang="ts">
+import { defineComponent, type PropType } from "vue";
 import StatusBadge from "./StatusBadge.vue";
-import { formatElapsed } from "../FormatDuration.js";
+import { formatElapsed } from "../FormatDuration.ts";
+import type { Messages } from "../Locales.ts";
+import type { SessionInfo } from "../../Shared/Types.ts";
 
-export default {
+export default defineComponent({
   name: "SessionCard",
   components: { StatusBadge },
-  props: { session: { type: Object, required: true }, t: { type: Object, required: true }, now: { type: Number, required: true } },
+  props: {
+    session: { type: Object as PropType<SessionInfo>, required: true },
+    t: { type: Object as PropType<Messages>, required: true },
+    now: { type: Number, required: true },
+  },
   emits: ["open"],
   computed: {
-    statusLabel() {
-      return this.t[this.session.status] || this.session.status;
+    statusLabel(): string {
+      return (this.t as Record<string, string>)[this.session.status] || this.session.status;
     },
-    elapsed() {
+    elapsed(): string {
       return `${this.t.since} ${formatElapsed(this.now - this.session.statusUpdatedAt, this.t)}`.trim();
     },
   },
-};
+});
 </script>
 <style scoped>
 .card {

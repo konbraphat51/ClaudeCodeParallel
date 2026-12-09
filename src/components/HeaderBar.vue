@@ -6,22 +6,33 @@
       <StatusBadge v-for="s in statuses" :key="s" :status="s" :label="`${t[s]}: ${counts[s] || 0}`" />
       <span v-if="counts.background" class="bg">{{ t.background }}: {{ counts.background }}</span>
     </div>
-    <select :value="language" @change="$emit('change-language', $event.target.value)">
+    <select :value="language" @change="onLanguageChange">
       <option value="en">English</option>
       <option value="ja">日本語</option>
     </select>
   </header>
 </template>
-<script>
+<script lang="ts">
+import { defineComponent, type PropType } from "vue";
 import StatusBadge from "./StatusBadge.vue";
+import type { Language, Messages } from "../Locales.ts";
 
-export default {
+export default defineComponent({
   name: "HeaderBar",
   components: { StatusBadge },
-  props: { t: Object, counts: Object, language: String },
+  props: {
+    t: { type: Object as PropType<Messages>, required: true },
+    counts: { type: Object as PropType<Record<string, number>>, required: true },
+    language: { type: String as PropType<Language>, required: true },
+  },
   emits: ["change-language"],
-  data: () => ({ statuses: ["attention", "busy", "idle"] }),
-};
+  data: () => ({ statuses: ["attention", "busy", "idle"] as const }),
+  methods: {
+    onLanguageChange(event: Event): void {
+      this.$emit("change-language", (event.target as HTMLSelectElement).value as Language);
+    },
+  },
+});
 </script>
 <style scoped>
 .bar {

@@ -1,6 +1,11 @@
 // Formats elapsed milliseconds as a short relative time string.
-/** @param {number} ms elapsed milliseconds @param {object} t locale messages */
-export function formatElapsed(ms, t) {
+import type { Messages } from "./Locales.ts";
+
+/**
+ * @param ms Elapsed milliseconds.
+ * @param t Locale messages.
+ */
+export function formatElapsed(ms: number, t: Messages): string {
   const seconds = Math.max(0, Math.floor(ms / 1000));
   if (seconds < 5) return t.justNow;
   if (seconds < 60) return `${seconds}${t.sec} ${t.ago}`;

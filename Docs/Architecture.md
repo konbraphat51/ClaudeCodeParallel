@@ -15,16 +15,16 @@ A registry entry counts as live only if its `pid` is alive. Sessions without a t
 
 ```mermaid
 classDiagram
-  class Main_js["Server/Main.js"] {
+  class Main_ts["Server/Main.ts"] {
     GET /api/sessions
     POST /api/open
     static dist/
   }
-  class SessionReader_js["Server/SessionReader.js"] {
+  class SessionReader_ts["Server/SessionReader.ts"] {
     listSessions()
     deriveStatus()
   }
-  class TranscriptReader_js["Server/TranscriptReader.js"] {
+  class TranscriptReader_ts["Server/TranscriptReader.ts"] {
     readTranscriptSummary()
     summarizeEntries()
   }
@@ -32,9 +32,9 @@ classDiagram
     polls every 2s
   }
   class SessionCard_vue["src/components/SessionCard.vue"]
-  Main_js --> SessionReader_js
-  SessionReader_js --> TranscriptReader_js
-  App_vue --> Main_js : ApiClient.js
+  Main_ts --> SessionReader_ts
+  SessionReader_ts --> TranscriptReader_ts
+  App_vue --> Main_ts : ApiClient.ts
   App_vue --> SessionCard_vue
 ```
 
@@ -43,7 +43,7 @@ classDiagram
 ```mermaid
 sequenceDiagram
   participant UI as App.vue
-  participant API as Server/Main.js
+  participant API as Server/Main.ts
   participant SR as SessionReader
   participant TR as TranscriptReader
   loop every 2 seconds
@@ -61,7 +61,7 @@ sequenceDiagram
 ## Status
 
 - `busy` / `idle`: taken from the registry.
-- Background tasks: `Server/BackgroundTaskTracker.js` scans the transcript incrementally; a task counts as running from its "running in background" tool result until a terminal `<task-notification>` (completed, failed, stopped, killed). Tasks started before the session process began are ignored.
+- Background tasks: `Server/BackgroundTaskTracker.ts` scans the transcript incrementally; a task counts as running from its "running in background" tool result until a terminal `<task-notification>` (completed, failed, stopped, killed). Tasks started before the session process began are ignored.
 - `attention`: registry says `busy`, the last transcript message is an unanswered `tool_use`, and nothing was written for 10 seconds. This is a heuristic: a long-running tool also matches.
 
 ## Security

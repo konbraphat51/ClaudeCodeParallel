@@ -44,11 +44,17 @@ export const messages = {
     day: "日",
     justNow: "たった今",
   },
-};
+} satisfies Record<string, Record<string, string>>;
+
+/** Supported UI languages. */
+export type Language = keyof typeof messages;
+
+/** Shape of one language's UI texts. */
+export type Messages = Record<keyof (typeof messages)["en"], string>;
 
 /** Picks the initial language from storage, then the browser. */
-export function detectLanguage() {
+export function detectLanguage(): Language {
   const stored = localStorage.getItem("language");
-  if (stored in messages) return stored;
+  if (stored !== null && stored in messages) return stored as Language;
   return navigator.language.startsWith("ja") ? "ja" : "en";
 }
