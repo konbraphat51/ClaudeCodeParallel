@@ -2,11 +2,13 @@
 <template>
   <span class="badge" :class="status"> <span class="dot"></span>{{ label }} </span>
 </template>
-<script>
-export default {
+<script lang="ts">
+import { defineComponent } from "vue";
+
+export default defineComponent({
   name: "StatusBadge",
   props: { status: { type: String, required: true }, label: { type: String, required: true } },
-};
+});
 </script>
 <style scoped>
 .badge {

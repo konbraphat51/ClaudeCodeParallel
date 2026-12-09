@@ -1,13 +1,39 @@
 // Reads a Claude Code transcript (.jsonl) and summarizes what the session is doing now.
 import fs from "node:fs";
 
+/** Minimal shape of a transcript content block. */
+interface ContentBlock {
+  type: string;
+  text?: string;
+  name?: string;
+  input?: Record<string, unknown>;
+}
+
+/** Minimal shape of a transcript JSONL entry; only the fields this reader uses. */
+export interface TranscriptEntry {
+  type?: string;
+  aiTitle?: string;
+  timestamp?: string;
+  isSidechain?: boolean;
+  message?: { content?: string | ContentBlock[] };
+}
+
+/** What a transcript says the session is doing now. */
+export interface TranscriptSummary {
+  title: string;
+  lastPrompt: string;
+  lastText: string;
+  pendingTool: string;
+  lastEntryAt: number;
+}
+
 // Tail sizes tried in order until a user prompt is found (large API blobs can fill the tail)
 const TAIL_STEPS = [512 * 1024, 4 * 1024 * 1024, 32 * 1024 * 1024];
 const HEAD_BYTES = 128 * 1024;
 const MAX_TEXT_LENGTH = 400;
 
 /** Reads a byte range of a file as lines, dropping a possibly cut first line when asked. */
-function readLines(filePath, start, length, isDropFirst) {
+function readLines(filePath: string, start: number, length: number, isDropFirst: boolean): string[] {
   const fd = fs.openSync(filePath, "r");
   try {
     const buffer = Buffer.alloc(length);
@@ -21,12 +47,12 @@ function readLines(filePath, start, length, isDropFirst) {
 }
 
 /** Parses JSONL lines, skipping broken ones. */
-export function parseLines(lines) {
-  const entries = [];
+export function parseLines(lines: string[]): TranscriptEntry[] {
+  const entries: TranscriptEntry[] = [];
   for (const line of lines) {
     if (!line.trim()) continue;
     try {
-      entries.push(JSON.parse(line));
+      entries.push(JSON.parse(line) as TranscriptEntry);
     } catch {
       // partially written line
     }
@@ -34,36 +60,35 @@ export function parseLines(lines) {
   return entries;
 }
 
-function clip(text) {
+function clip(text: string): string {
   const oneLine = text.replace(/\s+/g, " ").trim();
   return oneLine.length > MAX_TEXT_LENGTH ? oneLine.slice(0, MAX_TEXT_LENGTH) + "…" : oneLine;
 }
 
 /** Returns the human-typed prompt text of a user entry, or "" for tool results and injected context. */
-function extractPromptText(entry) {
+function extractPromptText(entry: TranscriptEntry): string {
   const content = entry.message?.content;
   if (typeof content === "string") return content.startsWith("<") ? "" : content;
   if (!Array.isArray(content)) return "";
   return content
-    .filter((block) => block.type === "text" && !block.text.startsWith("<"))
-    .map((block) => block.text)
+    .filter((block) => block.type === "text" && !(block.text ?? "").startsWith("<"))
+    .map((block) => block.text ?? "")
     .join(" ");
 }
 
 /** Describes a tool_use block in a short line. */
-function describeToolUse(block) {
+function describeToolUse(block: ContentBlock): string {
   const input = block.input ?? {};
-  const detail = input.command ?? input.file_path ?? input.pattern ?? input.description ?? input.url ?? input.query ?? "";
+  const detail = String(input.command ?? input.file_path ?? input.pattern ?? input.description ?? input.url ?? input.query ?? "");
   return clip(`${block.name}${detail ? ": " + detail : ""}`);
 }
 
 /**
  * Summarizes parsed transcript entries (chronological order).
- * @returns {{title: string, lastPrompt: string, lastText: string, pendingTool: string, lastEntryAt: number}}
  */
-export function summarizeEntries(entries) {
-  const summary = { title: "", lastPrompt: "", lastText: "", pendingTool: "", lastEntryAt: 0 };
-  let lastMessage = null;
+export function summarizeEntries(entries: TranscriptEntry[]): TranscriptSummary {
+  const summary: TranscriptSummary = { title: "", lastPrompt: "", lastText: "", pendingTool: "", lastEntryAt: 0 };
+  let lastMessage: TranscriptEntry | null = null;
   for (const entry of entries) {
     if (entry.type === "ai-title" && entry.aiTitle) summary.title = entry.aiTitle;
     if (entry.timestamp) summary.lastEntryAt = Math.max(summary.lastEntryAt, Date.parse(entry.timestamp) || 0);
@@ -76,7 +101,7 @@ export function summarizeEntries(entries) {
     } else if (Array.isArray(entry.message?.content)) {
       const text = entry.message.content
         .filter((b) => b.type === "text")
-        .map((b) => b.text)
+        .map((b) => b.text ?? "")
         .join(" ");
       if (text.trim()) summary.lastText = clip(text);
     }
@@ -89,15 +114,15 @@ export function summarizeEntries(entries) {
   return summary;
 }
 
-const cache = new Map();
+const cache = new Map<string, { mtimeMs: number; size: number; summary: TranscriptSummary }>();
 
 /** Reads and summarizes a transcript file, cached by mtime and size. */
-export function readTranscriptSummary(filePath) {
+export function readTranscriptSummary(filePath: string): TranscriptSummary {
   const stat = fs.statSync(filePath);
   const cached = cache.get(filePath);
   if (cached && cached.mtimeMs === stat.mtimeMs && cached.size === stat.size) return cached.summary;
 
-  let summary = null;
+  let summary: TranscriptSummary = summarizeEntries([]);
   let tailStart = 0;
   for (const tailBytes of TAIL_STEPS) {
     tailStart = Math.max(0, stat.size - tailBytes);
