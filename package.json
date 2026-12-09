@@ -5,22 +5,27 @@
   "type": "module",
   "description": "Single-window dashboard for monitoring multiple Claude Code VSCode sessions",
   "scripts": {
-    "dev": "concurrently -k -n server,web \"node --watch Server/Main.js\" \"vite\"",
-    "build": "vite build",
-    "start": "pnpm build && node Server/Main.js",
-    "serve": "node Server/Main.js",
+    "dev": "concurrently -k -n server,web \"tsx watch Server/Main.ts\" \"vite\"",
+    "build": "vue-tsc --noEmit && vite build",
+    "start": "pnpm build && tsx Server/Main.ts",
+    "serve": "tsx Server/Main.ts",
     "test": "vitest run",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
     "vue": "^3.5.0"
   },
   "devDependencies": {
+    "@types/node": "^26.6.11",
     "@vitejs/plugin-vue": "^5.2.0",
     "concurrently": "^9.0.0",
     "prettier": "^3.3.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
     "vite": "^6.0.0",
-    "vitest": "^3.0.0"
+    "vitest": "^3.0.0",
+    "vue-tsc": "^3.4.1"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
