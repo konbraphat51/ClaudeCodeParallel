@@ -64,9 +64,11 @@ export function deriveStatus(registryStatus, pendingTool, lastEntryAt, now) {
 export function listSessions(now = Date.now()) {
   const claudeHome = getClaudeHome();
   return readRegistryEntries(claudeHome)
-    .map((entry) => {
-      const transcriptPath = findTranscriptPath(claudeHome, entry.sessionId);
-      const transcript = transcriptPath ? readTranscriptSummary(transcriptPath) : {};
+    .map((entry) => ({ entry, transcriptPath: findTranscriptPath(claudeHome, entry.sessionId) }))
+    // A session without a transcript was only opened and never prompted
+    .filter(({ transcriptPath }) => transcriptPath)
+    .map(({ entry, transcriptPath }) => {
+      const transcript = readTranscriptSummary(transcriptPath);
       return {
         sessionId: entry.sessionId,
         pid: entry.pid,
@@ -82,7 +84,7 @@ export function listSessions(now = Date.now()) {
         lastPrompt: transcript.lastPrompt || "",
         lastText: transcript.lastText || "",
         pendingTool: transcript.pendingTool || "",
-        backgroundTasks: transcriptPath ? countRunningBackgroundTasks(transcriptPath, entry.startedAt) : 0,
+        backgroundTasks: countRunningBackgroundTasks(transcriptPath, entry.startedAt),
       };
     })
     .sort((a, b) => a.name.localeCompare(b.name));

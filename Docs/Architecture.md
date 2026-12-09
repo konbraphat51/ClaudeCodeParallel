@@ -9,7 +9,7 @@ Japanese: [Architecture.ja.md](Architecture.ja.md)
 | `~/.claude/sessions/<pid>.json`          | Live session registry: name, cwd, `busy`/`idle` state |
 | `~/.claude/projects/*/<sessionId>.jsonl` | Transcript: title, last prompt/reply, pending tool    |
 
-A registry entry counts as live only if its `pid` is alive. These are undocumented internal files of Claude Code and may change between versions.
+A registry entry counts as live only if its `pid` is alive. Sessions without a transcript (opened but never prompted) are hidden. These are undocumented internal files of Claude Code and may change between versions.
 
 ## Components
 
