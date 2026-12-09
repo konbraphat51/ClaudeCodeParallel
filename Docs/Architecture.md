@@ -20,11 +20,11 @@ classDiagram
     POST /api/open
     static dist/
   }
-  class SessionReader_js["Server/SessionReader.ts"] {
+  class SessionReader_ts["Server/SessionReader.ts"] {
     listSessions()
     deriveStatus()
   }
-  class TranscriptReader_js["Server/TranscriptReader.ts"] {
+  class TranscriptReader_ts["Server/TranscriptReader.ts"] {
     readTranscriptSummary()
     summarizeEntries()
   }
@@ -32,8 +32,8 @@ classDiagram
     polls every 2s
   }
   class SessionCard_vue["src/components/SessionCard.vue"]
-  Main_ts --> SessionReader_js
-  SessionReader_js --> TranscriptReader_js
+  Main_ts --> SessionReader_ts
+  SessionReader_ts --> TranscriptReader_ts
   App_vue --> Main_ts : ApiClient.ts
   App_vue --> SessionCard_vue
 ```
