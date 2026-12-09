@@ -67,4 +67,13 @@ const server = http.createServer((request, response) => {
   }
 });
 
+server.on("error", (error) => {
+  if (error.code === "EADDRINUSE") {
+    console.error(`Port ${PORT} is already in use (maybe Claude Code Parallel is already running). Open http://${HOST}:${PORT} or set another PORT.`);
+  } else {
+    console.error(error);
+  }
+  process.exit(1);
+});
+
 server.listen(PORT, HOST, () => console.log(`Claude Code Parallel: http://${HOST}:${PORT}`));
