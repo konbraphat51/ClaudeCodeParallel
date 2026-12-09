@@ -3,6 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { readTranscriptSummary } from "./TranscriptReader.js";
+import { countRunningBackgroundTasks } from "./BackgroundTaskTracker.js";
 
 /** Seconds a busy session may stay on an unanswered tool call before being flagged as maybe waiting for approval. */
 const ATTENTION_AFTER_MS = 10_000;
@@ -81,6 +82,7 @@ export function listSessions(now = Date.now()) {
         lastPrompt: transcript.lastPrompt || "",
         lastText: transcript.lastText || "",
         pendingTool: transcript.pendingTool || "",
+        backgroundTasks: transcriptPath ? countRunningBackgroundTasks(transcriptPath, entry.startedAt) : 0,
       };
     })
     .sort((a, b) => a.name.localeCompare(b.name));
