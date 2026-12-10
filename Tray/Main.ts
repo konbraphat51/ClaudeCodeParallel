@@ -1,57 +1,62 @@
-// Entry point of the system tray launcher: start/stop the dashboard server and open it from the tray menu.
+// Entry point of the desktop app: runs the dashboard server, opens the page, and keeps a tray icon (Open page / Quit) while running.
 import { spawn } from "node:child_process";
 import SysTrayModule, { type MenuItem } from "systray2";
-import { buildIconBase64 } from "./IconBuilder.ts";
+import { buildIconIco } from "./IconBuilder.ts";
 import { ServerProcess } from "./ServerProcess.ts";
 
 const URL = `http://127.0.0.1:${process.env.PORT || 4310}`;
-const ICON = buildIconBase64();
+const READY_TIMEOUT_MS = 20000;
 const IS_JAPANESE = Intl.DateTimeFormat().resolvedOptions().locale.startsWith("ja");
-const TEXT = IS_JAPANESE ? { start: "起動", stop: "停止", open: "ブラウザで開く", quit: "終了", running: "実行中", stopped: "停止中" } : { start: "Start", stop: "Stop", open: "Open in browser", quit: "Quit", running: "Running", stopped: "Stopped" };
+const TEXT = IS_JAPANESE ? { open: "ページを開く", quit: "終了" } : { open: "Open page", quit: "Quit" };
 
 // systray2 is CommonJS, so under ESM the class may sit on `.default`
 const SysTray = (SysTrayModule as unknown as { default?: typeof SysTrayModule }).default ?? SysTrayModule;
 
-const menuItem = (title: string, enabled = true): MenuItem => ({ title, tooltip: title, enabled });
-const items = {
-  status: menuItem(TEXT.stopped, false),
-  start: menuItem(TEXT.start),
-  stop: menuItem(TEXT.stop, false),
-  open: menuItem(TEXT.open, false),
-  quit: menuItem(TEXT.quit),
-};
+/** Opens the dashboard in the default browser. */
+function openPage(): void {
+  spawn("cmd", ["/c", "start", "", URL], { stdio: "ignore", windowsHide: true });
+}
 
-const tray = new SysTray({
-  menu: {
-    icon: ICON,
-    title: "",
-    tooltip: "Claude Code Parallel",
-    items: [items.status, SysTray.separator, items.start, items.stop, items.open, SysTray.separator, items.quit],
-  },
-});
-
-/** Reflects the server state on the menu items. */
-function refreshMenu(): void {
-  const isRunning = server.isRunning;
-  items.status.title = isRunning ? TEXT.running : TEXT.stopped;
-  items.start.enabled = !isRunning;
-  items.stop.enabled = isRunning;
-  items.open.enabled = isRunning;
-  for (const item of [items.status, items.start, items.stop, items.open]) {
-    void tray.sendAction({ type: "update-item", item });
+/** Whether a dashboard server already answers on the URL. */
+async function isServerResponding(): Promise<boolean> {
+  try {
+    return (await fetch(`${URL}/api/sessions`)).ok;
+  } catch {
+    return false;
   }
 }
 
-const server = new ServerProcess(refreshMenu);
-
-void tray.onClick((event) => {
-  if (event.item.title === TEXT.start) server.start();
-  else if (event.item.title === TEXT.stop) server.stop();
-  else if (event.item.title === TEXT.open) spawn("cmd", ["/c", "start", "", URL], { stdio: "ignore", windowsHide: true });
-  else if (event.item.title === TEXT.quit) {
-    server.stop();
-    void tray.kill();
-    return;
+/** Waits until the server answers, or gives up after READY_TIMEOUT_MS. */
+async function waitForServer(): Promise<boolean> {
+  for (const startedAt = Date.now(); Date.now() - startedAt < READY_TIMEOUT_MS;) {
+    if (await isServerResponding()) return true;
+    await new Promise((resolve) => setTimeout(resolve, 300));
   }
-  refreshMenu();
-});
+  return false;
+}
+
+/** Runs the server and the tray icon until the user quits or the server ends. */
+async function runApp(): Promise<void> {
+  const menuItem = (title: string): MenuItem => ({ title, tooltip: title, enabled: true });
+  const tray = new SysTray({
+    menu: {
+      icon: buildIconIco().toString("base64"),
+      title: "",
+      tooltip: "Claude Code Parallel",
+      items: [menuItem(TEXT.open), SysTray.separator, menuItem(TEXT.quit)],
+    },
+  });
+  const server = new ServerProcess(() => void tray.kill());
+  server.start();
+
+  void tray.onClick((event) => {
+    if (event.item.title === TEXT.open) openPage();
+    else if (event.item.title === TEXT.quit) server.stop();
+  });
+
+  if (await waitForServer()) openPage();
+}
+
+// a second launch (e.g. from the Start menu) just opens the page of the running instance
+if (await isServerResponding()) openPage();
+else await runApp();
