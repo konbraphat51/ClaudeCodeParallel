@@ -8,7 +8,10 @@ const SUPERSAMPLING = 4;
 type Rgba = [number, number, number];
 
 const ORANGE: Rgba = [0xd9, 0x77, 0x57];
-const WHITE: Rgba = [0xff, 0xff, 0xff];
+const GREEN: Rgba = [0x3f, 0xd1, 0x5a];
+const YELLOW: Rgba = [0xff, 0xd3, 0x3d];
+const BLACK: Rgba = [0x1a, 0x1a, 0x1a];
+const OUTLINE_WIDTH = 0.045;
 
 /** Signed distance to a rounded box centered at (cx, cy) with half extents (hx, hy) and corner radius r. */
 function distanceRoundedBox(x: number, y: number, cx: number, cy: number, hx: number, hy: number, r: number): number {
@@ -19,10 +22,17 @@ function distanceRoundedBox(x: number, y: number, cx: number, cy: number, hx: nu
 
 /** Returns the color at a point of the unit square, or null when transparent. */
 function sampleColor(x: number, y: number): Rgba | null {
-  // "parallel" sign: two slanted white bars (slanted so it does not read as a pause button)
+  // "parallel" sign: two slanted outlined bars (slanted so it does not read as a pause button)
   const shearedX = x + (y - 0.5) * 0.4;
-  if (distanceRoundedBox(shearedX, y, 0.385, 0.5, 0.07, 0.26, 0.07) < 0) return WHITE;
-  if (distanceRoundedBox(shearedX, y, 0.615, 0.5, 0.07, 0.26, 0.07) < 0) return WHITE;
+  const bars: [number, Rgba][] = [
+    [0.385, GREEN],
+    [0.615, YELLOW],
+  ];
+  for (const [barX, color] of bars) {
+    const distance = distanceRoundedBox(shearedX, y, barX, 0.5, 0.07, 0.26, 0.07);
+    if (distance < 0) return color;
+    if (distance < OUTLINE_WIDTH) return BLACK;
+  }
   if (distanceRoundedBox(x, y, 0.5, 0.5, 0.47, 0.47, 0.2) < 0) return ORANGE;
   return null;
 }
