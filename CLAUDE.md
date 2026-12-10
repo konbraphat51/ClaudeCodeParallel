@@ -145,7 +145,7 @@ export default {
 =Claude can freely edit below this line. Use this area to share project knowledge throught different chat sessions. Capture conventions, structure, commands, and gotchas so that agents joining later stay consistent with existing decisions.=
 
 - Architecture: `Server/` (plain Node, no framework) reads `~/.claude/sessions/*.json` (live registry) + `~/.claude/projects/*/<id>.jsonl` (transcript) read-only; `src/` is Vue 3 SFC frontend polling `/api/sessions`. See `/Docs/Architecture.md`.
-- Tray launcher: `pnpm tray` (`Tray/`, systray2, Windows) spawns `Server/Main.ts` as a child; systray2 is CJS so `Tray/Main.ts` unwraps `.default`.
+- Desktop app: Start menu shortcut → `Tray/Launch.vbs` → `Tray/Main.ts` (systray2, Windows) spawns `Server/Main.ts` as a child; tray menu is only Open page / Quit (user decision: no start/stop or autostart in the tray). systray2 is CJS so `Tray/Main.ts` unwraps `.default`.
 - Gotcha: those Claude Code files are undocumented internals; transcripts can have huge `api-request-blob` lines, so the tail reader grows its window until a user prompt is found.
 - Gotcha: `pnpm approve-builds` is not needed; esbuild is allowed via `allowBuilds` in `pnpm-workspace.yaml` (pnpm 12 ignores the `pnpm` field of package.json).
 - TypeScript: server runs via `tsx` (no build step), imports use explicit `.ts` extensions; API types live in `Shared/Types.ts`. Keep TypeScript on 5.x (vue-tsc does not work with 7.x yet). `pnpm typecheck` must pass.

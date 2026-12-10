@@ -39,9 +39,29 @@ classDiagram
   App_vue --> SessionCard_vue
 ```
 
-## Tray launcher
+## Desktop app (tray)
 
-`pnpm tray` runs `Tray/Main.ts`: a [systray2](https://www.npmjs.com/package/systray2)-based tray icon whose menu (Start / Stop / Open in browser / Quit) controls the server. `Tray/ServerProcess.ts` spawns `Server/Main.ts` as a child process and reports when it exits; `Tray/IconBuilder.ts` generates the icon in memory. The tray does not run the server in-process, so the server stays independent of it.
+The Start menu shortcut (created by `Tray/ShortcutInstaller.ts`) runs `Tray/Launch.vbs`, which starts `Tray/Main.ts` without a console window. If a server already answers on the port, it only opens the page; otherwise it spawns `Server/Main.ts` as a child process (`Tray/ServerProcess.ts`), opens the page once the server is ready, and shows a [systray2](https://www.npmjs.com/package/systray2) tray icon with **Open page** / **Quit**. Quit stops the server, and the app exits whenever the server ends. `Tray/IconBuilder.ts` draws the icon in memory; the installer writes it to `Data/AppIcon.ico` for the shortcut.
+
+```mermaid
+sequenceDiagram
+  participant SM as Start menu
+  participant App as Tray/Main.ts
+  participant S as Server/Main.ts
+  participant T as Tray icon
+  SM->>App: wscript Launch.vbs
+  alt server already running
+    App->>App: open page, exit
+  else
+    App->>S: spawn
+    App->>T: show (Open page / Quit)
+    App->>App: wait until ready, open page
+    T->>App: Quit
+    App->>S: kill
+    S-->>App: exit
+    App->>T: remove, exit
+  end
+```
 
 ## Sequence
 

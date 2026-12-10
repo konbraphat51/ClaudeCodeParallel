@@ -25,25 +25,27 @@ pnpm start
 
 Then open http://127.0.0.1:4310 in a browser (or install it as an app from the browser menu to get a dedicated window).
 
-## Run from the system tray (Windows)
+## Run as a desktop app (Windows)
 
 ```sh
-pnpm build   # once
-pnpm tray
+pnpm build              # once, and after updating the frontend
+pnpm shortcut:install   # once: adds "Claude Code Parallel" to the Start menu
 ```
 
-A tray icon appears in the notification area; right-click it to Start / Stop the server or open the dashboard in the browser. To launch it at login, put a shortcut to `pnpm tray` (run hidden) in `shell:startup`.
+Launch "Claude Code Parallel" from the Start menu: it starts the server in the background, opens the dashboard, and shows an icon in the notification area (system tray). Right-click the icon for **Open page** / **Quit** (Quit also stops the server). Launching it again while running just opens the page. `pnpm shortcut:uninstall` removes the shortcut.
 
 ## Important CLIs
 
-| Command          | Description                                 |
-| ---------------- | ------------------------------------------- |
-| `pnpm start`     | Build and serve the dashboard               |
-| `pnpm serve`     | Serve the already built dashboard           |
-| `pnpm tray`      | System tray launcher (start/stop/open)      |
-| `pnpm dev`       | Hot-reload development (server + Vite)      |
-| `pnpm test`      | Run unit tests                              |
-| `pnpm typecheck` | Type-check server and frontend (TypeScript) |
+| Command                   | Description                                 |
+| ------------------------- | ------------------------------------------- |
+| `pnpm start`              | Build and serve the dashboard               |
+| `pnpm serve`              | Serve the already built dashboard           |
+| `pnpm app`                | Run as a desktop app (server + tray icon)   |
+| `pnpm shortcut:install`   | Add the app to the Start menu               |
+| `pnpm shortcut:uninstall` | Remove the app from the Start menu          |
+| `pnpm dev`                | Hot-reload development (server + Vite)      |
+| `pnpm test`               | Run unit tests                              |
+| `pnpm typecheck`          | Type-check server and frontend (TypeScript) |
 
 ## Configuration
 
