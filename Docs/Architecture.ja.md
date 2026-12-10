@@ -20,6 +20,10 @@ English: [Architecture.md](Architecture.md)
 - `Server/TranscriptReader.ts`: トランスクリプト末尾の要約（mtime/サイズでキャッシュ）
 - `src/App.vue`: 2秒ごとにポーリングしてカードを表示
 
+## トレイランチャー
+
+`pnpm tray` は `Tray/Main.ts` を実行します。[systray2](https://www.npmjs.com/package/systray2) によるトレイアイコンで、メニュー（起動 / 停止 / ブラウザで開く / 終了）からサーバーを操作します。`Tray/ServerProcess.ts` が `Server/Main.ts` を子プロセスとして起動し、終了を通知します。アイコンは `Tray/IconBuilder.ts` がメモリ上で生成します。サーバーはトレイとは別プロセスのため、独立したままです。
+
 ## ステータス
 
 - `busy` / `idle`: レジストリの値。

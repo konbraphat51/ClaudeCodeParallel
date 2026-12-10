@@ -39,6 +39,10 @@ classDiagram
   App_vue --> SessionCard_vue
 ```
 
+## Tray launcher
+
+`pnpm tray` runs `Tray/Main.ts`: a [systray2](https://www.npmjs.com/package/systray2)-based tray icon whose menu (Start / Stop / Open in browser / Quit) controls the server. `Tray/ServerProcess.ts` spawns `Server/Main.ts` as a child process and reports when it exits; `Tray/IconBuilder.ts` generates the icon in memory. The tray does not run the server in-process, so the server stays independent of it.
+
 ## Sequence
 
 ```mermaid
