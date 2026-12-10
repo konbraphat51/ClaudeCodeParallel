@@ -14,5 +14,5 @@
     "skipLibCheck": true,
     "esModuleInterop": true
   },
-  "include": ["Server", "Shared", "src", "Tests", "vite.config.ts"]
+  "include": ["Server", "Tray", "Shared", "src", "Tests", "vite.config.ts"]
 }

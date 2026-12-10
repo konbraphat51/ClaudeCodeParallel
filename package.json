@@ -9,11 +9,13 @@
     "build": "vue-tsc --noEmit && vite build",
     "start": "pnpm build && tsx Server/Main.ts",
     "serve": "tsx Server/Main.ts",
+    "tray": "tsx Tray/Main.ts",
     "test": "vitest run",
     "format": "prettier --write .",
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
+    "systray2": "^2.1.4",
     "vue": "^3.5.0"
   },
   "devDependencies": {
