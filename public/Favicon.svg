@@ -1,0 +1,8 @@
+<!-- Browser tab icon; same geometry as the tray icon drawn by Tray/IconBuilder.ts. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <rect x="3" y="3" width="94" height="94" rx="20" fill="#d97757" />
+  <g transform="translate(0 50) skewX(-21.8) translate(0 -50)" stroke="#1a1a1a" stroke-width="9" paint-order="stroke">
+    <rect x="31.5" y="24" width="14" height="52" rx="7" fill="#3fd15a" />
+    <rect x="54.5" y="24" width="14" height="52" rx="7" fill="#ffd33d" />
+  </g>
+</svg>
