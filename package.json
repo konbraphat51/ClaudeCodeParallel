@@ -9,7 +9,9 @@
     "build": "vue-tsc --noEmit && vite build",
     "start": "pnpm build && tsx Server/Main.ts",
     "serve": "tsx Server/Main.ts",
-    "tray": "tsx Tray/Main.ts",
+    "app": "tsx Tray/Main.ts",
+    "shortcut:install": "tsx Tray/ShortcutInstaller.ts install",
+    "shortcut:uninstall": "tsx Tray/ShortcutInstaller.ts uninstall",
     "test": "vitest run",
     "format": "prettier --write .",
     "typecheck": "vue-tsc --noEmit"
