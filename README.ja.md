@@ -2,6 +2,8 @@
 
 複数のVSCodeウィンドウで動かしているClaude Codeセッションの状況を、1つのウィンドウでまとめて確認できるダッシュボードです（マルチバイブコーディング向け）。
 
+<img width="918" height="858" alt="image" src="https://github.com/user-attachments/assets/69fb2b2e-196e-411c-8adf-192e44539c7f" />
+
 稼働中のセッションごとにカードを表示します：プロジェクト、セッションタイトル、作業中/待機中、バックグラウンド処理（background Bash・Monitor・非同期エージェント）の稼働表示、実行中のツール、直近の指示と返答。ツール呼び出しが10秒以上応答待ちのセッションは「承認待ちの可能性」として強調されます。「ウィンドウを開く」で該当フォルダのVSCodeウィンドウを前面に出せます。
 
 English: [README.md](README.md)
