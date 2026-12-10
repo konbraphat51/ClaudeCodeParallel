@@ -41,7 +41,7 @@ classDiagram
 
 ## Desktop app (tray)
 
-The Start menu shortcut (created by `Tray/ShortcutInstaller.ts`) runs `Tray/Launch.vbs`, which starts `Tray/Main.ts` without a console window. If a server already answers on the port, it only opens the page; otherwise it spawns `Server/Main.ts` as a child process (`Tray/ServerProcess.ts`), opens the page once the server is ready, and shows a [systray2](https://www.npmjs.com/package/systray2) tray icon with **Open page** / **Quit**. Quit stops the server, and the app exits whenever the server ends. `Tray/IconBuilder.ts` draws the icon in memory; the installer writes it to `Data/AppIcon.ico` for the shortcut.
+The Start menu shortcut (created by `Tray/ShortcutInstaller.ts`) runs `Tray/Launch.vbs`, which starts `Tray/Main.ts` without a console window. If a server already answers on the port, it only opens the page; otherwise it spawns `Server/Main.ts` as a child process (`Tray/ServerProcess.ts`), opens the page once the server is ready, and shows a [systray2](https://www.npmjs.com/package/systray2) tray icon with **Open page** / **Quit**. Quit stops the server, and the app exits whenever the server ends. `Tray/IconBuilder.ts` draws the icon in memory; the installer writes it to `Data/AppIcon.ico` for the shortcut. The browser tab icon `public/Favicon.svg` mirrors the same design, so update both together.
 
 ```mermaid
 sequenceDiagram

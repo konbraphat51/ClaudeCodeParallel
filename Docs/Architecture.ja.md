@@ -22,7 +22,7 @@ English: [Architecture.md](Architecture.md)
 
 ## デスクトップアプリ（トレイ）
 
-スタートメニューのショートカット（`Tray/ShortcutInstaller.ts` が作成）は `Tray/Launch.vbs` を実行し、コンソール窓なしで `Tray/Main.ts` を起動します。ポートで既にサーバーが応答していればページを開くだけで終了します。そうでなければ `Server/Main.ts` を子プロセスとして起動し（`Tray/ServerProcess.ts`）、準備ができたらページを開き、[systray2](https://www.npmjs.com/package/systray2) のトレイアイコン（**ページを開く** / **終了**）を表示します。「終了」でサーバーを停止し、サーバーが終了するとアプリも終了します。アイコンは `Tray/IconBuilder.ts` がメモリ上で描画し、インストーラーがショートカット用に `Data/AppIcon.ico` へ書き出します。
+スタートメニューのショートカット（`Tray/ShortcutInstaller.ts` が作成）は `Tray/Launch.vbs` を実行し、コンソール窓なしで `Tray/Main.ts` を起動します。ポートで既にサーバーが応答していればページを開くだけで終了します。そうでなければ `Server/Main.ts` を子プロセスとして起動し（`Tray/ServerProcess.ts`）、準備ができたらページを開き、[systray2](https://www.npmjs.com/package/systray2) のトレイアイコン（**ページを開く** / **終了**）を表示します。「終了」でサーバーを停止し、サーバーが終了するとアプリも終了します。アイコンは `Tray/IconBuilder.ts` がメモリ上で描画し、インストーラーがショートカット用に `Data/AppIcon.ico` へ書き出します。ブラウザのタブアイコン `public/Favicon.svg` は同じデザインなので、変更時は両方を更新してください。
 
 シーケンス図は [Architecture.md](Architecture.md#desktop-app-tray) を参照してください。
 
