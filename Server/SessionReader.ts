@@ -77,29 +77,31 @@ export function deriveStatus(registryStatus: string | undefined, pendingTool: st
  */
 export function listSessions(now: number = Date.now()): SessionInfo[] {
   const claudeHome = getClaudeHome();
-  return readRegistryEntries(claudeHome)
-    .map((entry) => ({ entry, transcriptPath: findTranscriptPath(claudeHome, entry.sessionId) }))
-    // A session without a transcript was only opened and never prompted
-    .filter(({ transcriptPath }) => transcriptPath)
-    .map(({ entry, transcriptPath }) => {
-      const transcript: Partial<TranscriptSummary> = readTranscriptSummary(transcriptPath);
-      return {
-        sessionId: entry.sessionId,
-        pid: entry.pid,
-        name: entry.name,
-        title: transcript.title || "",
-        cwd: entry.cwd ?? "",
-        projectName: path.basename(entry.cwd || ""),
-        entrypoint: entry.entrypoint,
-        version: entry.version,
-        startedAt: entry.startedAt,
-        status: deriveStatus(entry.status, transcript.pendingTool, transcript.lastEntryAt, now),
-        statusUpdatedAt: entry.statusUpdatedAt,
-        lastPrompt: transcript.lastPrompt || "",
-        lastText: transcript.lastText || "",
-        pendingTool: transcript.pendingTool || "",
-        backgroundTasks: countRunningBackgroundTasks(transcriptPath, entry.startedAt),
-      };
-    })
-    .sort((a, b) => a.name.localeCompare(b.name));
+  return (
+    readRegistryEntries(claudeHome)
+      .map((entry) => ({ entry, transcriptPath: findTranscriptPath(claudeHome, entry.sessionId) }))
+      // A session without a transcript was only opened and never prompted
+      .filter(({ transcriptPath }) => transcriptPath)
+      .map(({ entry, transcriptPath }) => {
+        const transcript: Partial<TranscriptSummary> = readTranscriptSummary(transcriptPath);
+        return {
+          sessionId: entry.sessionId,
+          pid: entry.pid,
+          name: entry.name,
+          title: transcript.title || "",
+          cwd: entry.cwd ?? "",
+          projectName: path.basename(entry.cwd || ""),
+          entrypoint: entry.entrypoint,
+          version: entry.version,
+          startedAt: entry.startedAt,
+          status: deriveStatus(entry.status, transcript.pendingTool, transcript.lastEntryAt, now),
+          statusUpdatedAt: entry.statusUpdatedAt,
+          lastPrompt: transcript.lastPrompt || "",
+          lastText: transcript.lastText || "",
+          pendingTool: transcript.pendingTool || "",
+          backgroundTasks: countRunningBackgroundTasks(transcriptPath, entry.startedAt),
+        };
+      })
+      .sort((a, b) => a.name.localeCompare(b.name))
+  );
 }
