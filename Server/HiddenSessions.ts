@@ -26,6 +26,11 @@ export function hideSession(session: SessionInfo): void {
   save({ ...load(), [session.sessionId]: session.statusUpdatedAt });
 }
 
+/** Restores every dismissed session. */
+export function resetHidden(): void {
+  save({});
+}
+
 /** Drops dismissed sessions that have shown no activity since they were dismissed. */
 export function excludeHidden(sessions: SessionInfo[]): SessionInfo[] {
   const hidden = load();

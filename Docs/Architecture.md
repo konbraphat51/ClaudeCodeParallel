@@ -19,6 +19,7 @@ classDiagram
     GET /api/sessions
     POST /api/open
     POST /api/hide
+    POST /api/hide/reset
     static dist/
   }
   class SessionReader_ts["Server/SessionReader.ts"] {
@@ -87,7 +88,7 @@ sequenceDiagram
 
 - `busy` / `idle`: taken from the registry.
 - Background tasks: `Server/BackgroundTaskTracker.ts` scans the transcript incrementally; a task counts as running from its "running in background" tool result until a terminal `<task-notification>` (completed, failed, stopped, killed). Tasks started before the session process began are ignored.
-- Hide: closing a chat in VSCode leaves its process alive, so the registry cannot tell it from an open one. `POST /api/hide` stores the session ID and its `statusUpdatedAt` in `Data/HiddenSessions.json`; the card reappears when the status changes.
+- Hide: closing a chat in VSCode leaves its process alive, so the registry cannot tell it from an open one. `POST /api/hide` stores the session ID and its `statusUpdatedAt` in `Data/HiddenSessions.json`; the card reappears when the status changes. The header's "Reset hide" button calls `POST /api/hide/reset`, which clears the file.
 - `attention`: registry says `busy`, the last transcript message is an unanswered `tool_use`, and nothing was written for 10 seconds. This is a heuristic: a long-running tool also matches.
 
 ## Security

@@ -6,6 +6,7 @@
       <StatusBadge v-for="s in statuses" :key="s" :status="s" :label="`${t[s]}: ${counts[s] || 0}`" />
       <span v-if="counts.background" class="bg">{{ t.background }}: {{ counts.background }}</span>
     </div>
+    <button :title="t.resetHideHint" @click="$emit('reset-hide')">{{ t.resetHide }}</button>
     <select :value="language" @change="onLanguageChange">
       <option value="en">English</option>
       <option value="ja">日本語</option>
@@ -25,7 +26,7 @@ export default defineComponent({
     counts: { type: Object as PropType<Record<string, number>>, required: true },
     language: { type: String as PropType<Language>, required: true },
   },
-  emits: ["change-language"],
+  emits: ["change-language", "reset-hide"],
   data: () => ({ statuses: ["attention", "busy", "idle"] as const }),
   methods: {
     onLanguageChange(event: Event): void {
@@ -67,7 +68,9 @@ h1 {
   color: #93c5fd;
   background: #172554;
 }
-select {
+select,
+button {
+  cursor: pointer;
   background: #181c24;
   color: #e2e8f0;
   border: 1px solid #2a2f3a;

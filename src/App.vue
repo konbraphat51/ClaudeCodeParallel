@@ -1,6 +1,6 @@
 <!-- Dashboard root: polls the server and renders one card per live Claude Code session. -->
 <template>
-  <HeaderBar :t="t" :counts="counts" :language="language" @change-language="setLanguage" />
+  <HeaderBar :t="t" :counts="counts" :language="language" @change-language="setLanguage" @reset-hide="resetHide" />
   <p v-if="isOffline" class="notice">{{ t.offline }}</p>
   <p v-else-if="!sessions.length" class="notice">{{ t.empty }}</p>
   <main class="grid">
@@ -11,7 +11,7 @@
 import { defineComponent } from "vue";
 import HeaderBar from "./components/HeaderBar.vue";
 import SessionCard from "./components/SessionCard.vue";
-import { fetchSessions, requestHide, requestOpen } from "./ApiClient.ts";
+import { fetchSessions, requestHide, requestOpen, requestResetHidden } from "./ApiClient.ts";
 import { messages, detectLanguage, type Language, type Messages } from "./Locales.ts";
 import type { SessionInfo } from "../Shared/Types.ts";
 
@@ -64,6 +64,10 @@ export default defineComponent({
     async hideCard(sessionId: string): Promise<void> {
       await requestHide(sessionId);
       this.sessions = this.sessions.filter((s) => s.sessionId !== sessionId);
+    },
+    async resetHide(): Promise<void> {
+      await requestResetHidden();
+      await this.refresh();
     },
     openWindow(sessionId: string): void {
       requestOpen(sessionId);

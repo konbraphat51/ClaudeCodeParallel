@@ -5,7 +5,7 @@ import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { listSessions } from "./SessionReader.ts";
-import { excludeHidden, hideSession } from "./HiddenSessions.ts";
+import { excludeHidden, hideSession, resetHidden } from "./HiddenSessions.ts";
 
 const PORT = Number(process.env.PORT || 4310);
 const HOST = "127.0.0.1";
@@ -58,6 +58,10 @@ const server = http.createServer((request, response) => {
   if (!isLocalOrigin(request)) return sendJson(response, 403, { error: "forbidden" });
   try {
     if (request.method === "GET" && url.pathname === "/api/sessions") return sendJson(response, 200, { now: Date.now(), sessions: excludeHidden(listSessions()) });
+    if (request.method === "POST" && url.pathname === "/api/hide/reset") {
+      resetHidden();
+      return sendJson(response, 200, { ok: true });
+    }
     if (request.method === "POST" && (url.pathname === "/api/open" || url.pathname === "/api/hide")) {
       const handler = url.pathname === "/api/open" ? openInVsCode : dismissSession;
       let body = "";

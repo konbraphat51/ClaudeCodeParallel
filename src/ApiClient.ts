@@ -13,6 +13,11 @@ export async function requestHide(sessionId: string): Promise<void> {
   await fetch("/api/hide", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sessionId }) });
 }
 
+/** Asks the server to restore every hidden card. */
+export async function requestResetHidden(): Promise<void> {
+  await fetch("/api/hide/reset", { method: "POST" });
+}
+
 /** Asks the server to focus the VSCode window of a session. */
 export async function requestOpen(sessionId: string): Promise<void> {
   await fetch("/api/open", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sessionId }) });
